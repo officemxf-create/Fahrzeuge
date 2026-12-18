@@ -103,7 +103,7 @@ label{display:block;margin-top:.7rem;font-size:.9rem}
   </form>
 </dialog>
 
-<script id="enc" type="application/json">{"v":1,"s":"mBS3ZeaZfh0KebGMPVCbxg==","i":"owyM2XpGfVCQlzf+","c":"CQgIzbXaeXIfXxer9buIWlNFobw4eb0Szlpt+5aqk0p1dO7BzpMPiWVipBNSFcplnT7fFiDl95sGMHrRehEfSA/K0ftDIt/LhHUbLZ7vqNpcqOEPXRZfpMvQKYXTmovxtDkVSqPUPivvlDdrSa33XPcRuvdcwaYBjfEbv/o/t6UYskA6jWIZE6hiBXaRI1m6uqCpJkUYwEXTAWQ7HO9BYzeh1CAoTF1TTrwtikJOiOd4/acTYurOrETm7tU12k1/jrszUN6fmblwcmOf6tce1QSfyNlzLKmIFIRqJvqHSuwV+B72upzmH+CZy+ZTxv4XeZ41t/uLFNpUqHxW/mdtMyFVs7xT4FS4SPMc5+PX9SdlPZNU7O0tjsPvIqHH6r84WazeRA2vN/YJxaCvZtljGzfae7EgB7COisU6I8ThZ06oCyRUVIMZ7xBcmt+SfwLpcIC4jPp59MyQ79fhglgX0S/F5uKseDoqB3J1SaJEFIvR9oXCGmy8AZKYgqK4FtA6z01NL68afNGFarmeSOAs9llmiHIH1se2R7tEOtXg0uo6HfwiSN6inFxGjO7QHtCxjP9Ld1QmjB23oPznSnvB8DhiCCtUvKmbStVEn23txpkkzbgbEmeCEKCJq7x5LDci1Qk8cTzGIhBYs6FIUCSl"}</script>
+<script id="enc" type="application/json">{"v":1,"s":"64uq7j8ZeRTJhuZ95djqzw==","i":"1dgTv00oAwMtiuEJ","c":"Uk+M6+leIZKSmGE7QThlOJ8WOaYFBbPXuYD18CbaTy9LmM6uhxH3M58mQqyhMxgbE1yr8IincczY2hHH+Orca6kz13JYkQDGUpsMfdOxTjfd9CYF+DhqLTJaGgkmLpVlZ5RIJ39VIo2TaHzypxVrrbTRygL9gDKYMlWIPH41uHVXAOmFiw0+uXXBmGCJoFLah5+0IJ5wru8YY/xsfPeaRw5qgNeToBNQBHWbUZx+RxZHx+mxm3B4C4QKpknproLlrPQFaowt2/IHlh+tBwnBy4sdhuVQKilBg12EDabMxoxD7KONfidxkY6HofHkJTHiikwY1Shmerlf+cT6iXjMe5tSdLEVdf7Vi8FThpqw1Fwfvh2/CDUDXdvwK3/wIEXg70Q58B1Id7EDIrl1O4UykImWSQKp17qx1lOdJp9HXKpqcijsRkw13puSeV+ae9xZFOVHpoTokhmw5GlFHLGvT7QAaFjQTdFSTRClz6YajmSbpCa+Har1Uw8152ep8iwGmpEMM1p1DbFWURvlcMdbLfLVv7D+NWw1npd0nGeRhGfSgBd1Sgjm4InaaL4wRTdvJBtSTIrOEfQQ6d40UhwY2mxHj9Q3/+1fSCst6xoFF+MVSq8hmw=="}</script>
 <script>
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
@@ -112,7 +112,7 @@ const F=[['name','Fahrzeug','Marke und Modell'],['plate','Kennzeichen','M-AB 123
  ['body','Aufbau','z. B. Kombi'],['engine','Motorisierung','z. B. 2.0 TDI'],['fuel','Kraftstoff','z. B. Diesel'],['kw','Leistung (kW)',''],['ccm','Hubraum (cm³)',''],
  ['vmax','Höchstgeschwindigkeit (km/h)',''],['seats','Sitzplätze',''],['co2','CO₂ (g/km)',''],['emission','Schadstoffklasse','z. B. Euro 6'],
  ['color','Farbe',''],['mass','Leermasse (kg)',''],['gvw','Zul. Gesamtmasse (kg)',''],['trailer','Anhängelast gebremst / ungebremst (kg)','1500 / 750'],
- ['fin','Fahrzeug-Ident.-Nr. (FIN)',''],['hsn','HSN / TSN','0603 / AFH'],['tiresDoc','Reifen laut Schein',''],
+ ['hsn','HSN / TSN','0603 / AFH'],['tiresDoc','Reifen laut Schein',''],
  ['tiresS','Reifen Sommer','225/45 R17 94W'],['tiresW','Reifen Winter','225/45 R17 94V'],['hu','HU/TÜV fällig','MM/JJJJ'],['notes','Notizen','']];
 let P=JSON.parse($('#enc').textContent),pw='',cars=[],dirty=false,cur=-1,tab='auto';
 
@@ -165,7 +165,7 @@ $('#lf').onsubmit=async e=>{
     pw=a;cars=[];dirty=true;
   }else{
     $('#lb').disabled=true;m.textContent='Entschlüssele …';
-    try{cars=await dec(P,a);pw=a;dirty=!JSON.parse(SRC.match(/<script id="enc" type="application\/json">([\s\S]*?)<\/script>/)[1]);}
+    try{cars=await dec(P,a);pw=a;const hadFin=cars.some(c=>'fin' in c);cars.forEach(c=>{delete c.fin});dirty=hadFin||!JSON.parse(SRC.match(/<script id="enc" type="application\/json">([\s\S]*?)<\/script>/)[1]);}
     catch{m.textContent='Falsches Passwort.';$('#lb').disabled=false;return;}
   }
   $('#p1').value=$('#p2').value='';
@@ -211,7 +211,7 @@ $('#impj').onchange=async e=>{
   try{
     const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;
     const neu=a.filter(c=>c&&typeof c==='object'&&!(c.plate&&cars.some(x=>x.plate===c.plate)));
-    cars.push(...neu);dirty=true;if(neu[0])tab=neu[0].type||'auto';render();
+    neu.forEach(c=>{delete c.fin});cars.push(...neu);dirty=true;if(neu[0])tab=neu[0].type||'auto';render();
     alert(neu.length+' von '+a.length+' Fahrzeug(en) importiert.');
   }catch{alert('Die Datei enthält keine gültige Fahrzeugliste.');}
   e.target.value='';
