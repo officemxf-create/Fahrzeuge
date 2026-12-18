@@ -6,45 +6,49 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Fuhrpark</title>
 <style>
-:root{--bg:#e8edf1;--fg:#14202b;--mut:#5d6b78;--card:#f8fafb;--line:#ccd5dc;--ac:#24598c;--acfg:#fff;--warn:#a85a00}
-@media(prefers-color-scheme:dark){:root{--bg:#10171d;--fg:#e6ecf1;--mut:#92a0ac;--card:#18222b;--line:#2c3a46;--ac:#7fb0e0;--acfg:#0b1620;--warn:#f0a85a}}
+@font-face{font-family:"Eina04";src:url("Eina04-Bold.ttf") format("truetype");font-weight:700;font-style:normal}
+@font-face{font-family:"Eina04";src:url("Eina04-BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic}
+/* CI studiomxf: schwarzer Text auf Gelb. Gelb = RAL 095 90 59, hier näherungsweise als Hex. */
+:root{--y:#FCE26F;--k:#000;--mut:rgba(0,0,0,.7);--hair:rgba(0,0,0,.35)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1{margin:0;font-size:1.7rem;letter-spacing:-.02em}
-h2{margin:0;font-size:1.05rem}
+body{margin:0;background:var(--y);color:var(--k);font:700 17px/1.45 "Eina04",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{margin:0;font-size:2.3rem;line-height:1;letter-spacing:-.03em}
+h2{margin:0;font-size:1.2rem;line-height:1.2}
 .mut{color:var(--mut)}
-button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.5rem .9rem;cursor:pointer}
-button:hover{border-color:var(--ac)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.pri{background:var(--ac);border-color:var(--ac);color:var(--acfg)}
-button:disabled{opacity:.5;cursor:default}
-input,textarea{font:inherit;width:100%;margin-top:.2rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+button{font:inherit;color:var(--k);background:transparent;border:2px solid var(--k);border-radius:0;padding:.5rem .9rem;cursor:pointer}
+button:hover{background:var(--k);color:var(--y)}
+.pri{background:var(--k);color:var(--y)}
+.pri:hover{background:transparent;color:var(--k)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+input,textarea{font:inherit;width:100%;margin-top:.25rem;padding:.55rem .7rem;border:2px solid var(--k);border-radius:0;background:rgba(255,255,255,.45);color:var(--k)}
+input[type=file]{border:0;padding:.4rem 0;background:none}
 #lock{min-height:100vh;display:grid;place-items:center;padding:1rem}
-.box{width:min(390px,100%);display:grid;gap:.8rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1.5rem}
+.box{width:min(400px,100%);display:grid;gap:.8rem;border:3px solid var(--k);padding:1.5rem}
 .box p{margin:0}
-.msg{color:var(--warn);min-height:1.5em;font-size:.9rem}
-#app{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem}
-.top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem}
+.msg{min-height:1.5em;font-size:.92rem}
+#app{max-width:1100px;margin:0 auto;padding:1.75rem 1rem 3rem}
+.top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem}
 .bar{display:flex;gap:.5rem;flex-wrap:wrap}
-#save.warn{border-color:var(--warn);color:var(--warn)}
-.note{margin:0 0 1.25rem;padding:.65rem .9rem;border:1px solid var(--warn);border-radius:6px;font-size:.9rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1.1rem;display:flex;flex-direction:column;gap:.8rem}
+#save.warn::after{content:" •"}
+.note{margin:0 0 1.5rem;padding:.7rem .95rem;background:var(--k);color:var(--y);font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.1rem}
+.card{border:2px solid var(--k);padding:1.1rem;display:flex;flex-direction:column;gap:.85rem}
 .plate{align-self:flex-start;position:relative;font:700 1.45rem/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;background:#fff;color:#111;border:2px solid #111;border-radius:5px;padding:.45rem .8rem .45rem 2.5rem}
-.plate::before{content:"D";position:absolute;left:0;top:0;bottom:0;width:1.7rem;background:#039;color:#fff;font:600 .7rem/1 system-ui,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.3rem}
+.plate::before{content:"D";position:absolute;left:0;top:0;bottom:0;width:1.7rem;background:#039;color:#fff;font:700 .7rem/1 system-ui,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.3rem}
 .plate.none{font-size:1rem;color:#666;border-style:dashed}
 dl{margin:0;display:grid;gap:.3rem}
-dl div{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+dl div{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--hair);padding-bottom:.3rem}
 dt{color:var(--mut)}
 dd{margin:0;text-align:right}
-.card p{margin:0;font-size:.92rem;color:var(--mut);white-space:pre-wrap}
+.card p{margin:0;font-size:.95rem;font-style:italic;white-space:pre-wrap}
 .acts{display:flex;gap:.5rem;margin-top:auto}
-.acts button{padding:.3rem .7rem;font-size:.88rem}
-.empty{grid-column:1/-1;padding:2rem 0;color:var(--mut)}
-dialog{width:min(500px,94vw);border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:1.25rem}
-dialog::backdrop{background:#0009}
-label{display:block;margin-top:.7rem;font-size:.88rem;color:var(--mut)}
+.acts button{padding:.3rem .7rem;font-size:.9rem}
+.empty{grid-column:1/-1;padding:2rem 0}
+dialog{width:min(500px,94vw);border:3px solid var(--k);border-radius:0;background:var(--y);color:var(--k);padding:1.25rem}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+label{display:block;margin-top:.7rem;font-size:.9rem}
 .row{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.1rem}
 </style>
 </head>
@@ -53,10 +57,11 @@ label{display:block;margin-top:.7rem;font-size:.88rem;color:var(--mut)}
 <main id="lock">
   <form id="lf" class="box">
     <h1>Fuhrpark</h1>
-    <p id="lt" class="mut"></p>
+    <p id="lt"></p>
     <input id="p1" type="password" autocomplete="current-password" placeholder="Passwort" required>
     <input id="p2" type="password" autocomplete="new-password" placeholder="Passwort wiederholen" hidden>
     <button class="pri" id="lb">Entsperren</button>
+    <label class="mut">Oder bisherige Daten übernehmen: alte index.html wählen<input id="imp" type="file" accept=".html,text/html"></label>
     <p id="lm" class="msg" role="status"></p>
   </form>
 </main>
@@ -101,8 +106,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const F=[['name','Fahrzeug','Marke und Modell'],['plate','Kennzeichen','M-AB 1234'],['year','Baujahr',''],
  ['engine','Motorisierung','z. B. 2.0 TDI, 110 kW, Diesel'],['tiresS','Reifen Sommer','225/45 R17 94W'],
  ['tiresW','Reifen Winter','225/45 R17 94V'],['hu','HU/TÜV fällig','MM/JJJJ'],['notes','Notizen','']];
-const P=JSON.parse($('#enc').textContent);
-let pw='',cars=[],dirty=false,cur=-1;
+let P=JSON.parse($('#enc').textContent),pw='',cars=[],dirty=false,cur=-1;
 
 /* Verschlüsselung: PBKDF2 (SHA-256) + AES-GCM, alles im Browser */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -122,17 +126,27 @@ async function dec(o,p){
 }
 
 /* Sperrbildschirm */
-if(!window.crypto||!crypto.subtle){
-  $('#lt').textContent='Dieser Browser stellt keine Verschlüsselung bereit. Bitte die Seite über https:// öffnen.';
-  $('#lb').disabled=true;
-}else if(P){
-  $('#lt').textContent='Bitte Passwort eingeben.';
-}else{
-  $('#lt').textContent='Erste Einrichtung: Lege ein Passwort fest (mindestens 12 Zeichen, am besten eine lange Passphrase). Es lässt sich nicht zurücksetzen.';
-  $('#lb').textContent='Einrichten';
-  $('#p1').autocomplete='new-password';
-  $('#p2').hidden=false;$('#p2').required=true;
+function lockUI(){
+  const ok=!!(window.crypto&&crypto.subtle);
+  $('#imp').parentElement.hidden=!!P;
+  $('#p2').hidden=!!P;$('#p2').required=!P;
+  $('#p1').autocomplete=P?'current-password':'new-password';
+  $('#lb').textContent=P?'Entsperren':'Einrichten';
+  $('#lb').disabled=!ok;
+  $('#lt').textContent=!ok?'Dieser Browser stellt keine Verschlüsselung bereit. Bitte die Seite über https:// öffnen.'
+    :P?'Bitte Passwort eingeben.'
+    :'Erste Einrichtung: Lege ein Passwort fest (mindestens 12 Zeichen, am besten eine lange Passphrase). Es lässt sich nicht zurücksetzen.';
 }
+lockUI();
+$('#imp').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const m=(await f.text()).match(/<script id="enc" type="application\/json">([\s\S]*?)<\/script>/);
+  try{
+    const o=JSON.parse(m[1]);if(!o||!o.c)throw 0;
+    P=o;lockUI();$('#lm').textContent='Daten gefunden. Bitte das bisherige Passwort eingeben.';
+  }catch{$('#lm').textContent='In dieser Datei wurden keine verschlüsselten Daten gefunden.';}
+  e.target.value='';
+};
 $('#lf').onsubmit=async e=>{
   e.preventDefault();
   const m=$('#lm'),a=$('#p1').value;
@@ -143,7 +157,7 @@ $('#lf').onsubmit=async e=>{
     pw=a;cars=[];dirty=true;
   }else{
     $('#lb').disabled=true;m.textContent='Entschlüssele …';
-    try{cars=await dec(P,a);pw=a;}
+    try{cars=await dec(P,a);pw=a;dirty=!JSON.parse(SRC.match(/<script id="enc" type="application\/json">([\s\S]*?)<\/script>/)[1]);}
     catch{m.textContent='Falsches Passwort.';$('#lb').disabled=false;return;}
   }
   $('#p1').value=$('#p2').value='';
