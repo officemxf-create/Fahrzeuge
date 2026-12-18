@@ -22,7 +22,7 @@ button:hover{background:var(--k);color:var(--y)}
 .pri:hover{background:transparent;color:var(--k)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--k);outline-offset:3px}
-input,textarea{font:inherit;width:100%;margin-top:.25rem;padding:.55rem .7rem;border:2px solid var(--k);border-radius:0;background:rgba(255,255,255,.45);color:var(--k)}
+input,textarea,select{font:inherit;width:100%;margin-top:.25rem;padding:.55rem .7rem;border:2px solid var(--k);border-radius:0;background:rgba(255,255,255,.45);color:var(--k)}
 input[type=file]{border:0;padding:.4rem 0;background:none}
 #lock{min-height:100vh;display:grid;place-items:center;padding:1rem}
 .box{width:min(400px,100%);display:grid;gap:.8rem;border:3px solid var(--k);padding:1.5rem}
@@ -50,6 +50,9 @@ dialog{width:min(500px,94vw);border:3px solid var(--k);border-radius:0;backgroun
 dialog::backdrop{background:rgba(0,0,0,.6)}
 label{display:block;margin-top:.7rem;font-size:.9rem}
 .row{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.1rem}
+.tabs{display:flex;margin-bottom:1.25rem;border-bottom:3px solid var(--k)}
+.tabs button{border:0;border-radius:0;font-size:1.2rem;padding:.7rem 1.5rem}
+.tabs button.on{background:var(--k);color:var(--y)}
 </style>
 </head>
 <body>
@@ -72,10 +75,12 @@ label{display:block;margin-top:.7rem;font-size:.9rem}
     <div class="bar">
       <button class="pri" id="add">Fahrzeug hinzufügen</button>
       <button id="save">Verschlüsselt speichern</button>
+      <button id="impb">Import (JSON)</button><input id="impj" type="file" accept=".json,application/json" hidden>
       <button id="chg">Passwort ändern</button>
       <button id="lockb">Sperren</button>
     </div>
   </header>
+  <nav class="tabs"><button id="tA" data-t="auto"></button><button id="tM" data-t="motorrad"></button></nav>
   <p id="note" class="note" hidden>Ungespeicherte Änderungen. „Verschlüsselt speichern“ lädt eine neue index.html herunter, die du anschließend im GitHub-Repository ersetzt.</p>
   <section id="list" class="grid"></section>
 </main>
@@ -98,15 +103,18 @@ label{display:block;margin-top:.7rem;font-size:.9rem}
   </form>
 </dialog>
 
-<script id="enc" type="application/json">null</script>
+<script id="enc" type="application/json">{"v":1,"s":"mBS3ZeaZfh0KebGMPVCbxg==","i":"owyM2XpGfVCQlzf+","c":"CQgIzbXaeXIfXxer9buIWlNFobw4eb0Szlpt+5aqk0p1dO7BzpMPiWVipBNSFcplnT7fFiDl95sGMHrRehEfSA/K0ftDIt/LhHUbLZ7vqNpcqOEPXRZfpMvQKYXTmovxtDkVSqPUPivvlDdrSa33XPcRuvdcwaYBjfEbv/o/t6UYskA6jWIZE6hiBXaRI1m6uqCpJkUYwEXTAWQ7HO9BYzeh1CAoTF1TTrwtikJOiOd4/acTYurOrETm7tU12k1/jrszUN6fmblwcmOf6tce1QSfyNlzLKmIFIRqJvqHSuwV+B72upzmH+CZy+ZTxv4XeZ41t/uLFNpUqHxW/mdtMyFVs7xT4FS4SPMc5+PX9SdlPZNU7O0tjsPvIqHH6r84WazeRA2vN/YJxaCvZtljGzfae7EgB7COisU6I8ThZ06oCyRUVIMZ7xBcmt+SfwLpcIC4jPp59MyQ79fhglgX0S/F5uKseDoqB3J1SaJEFIvR9oXCGmy8AZKYgqK4FtA6z01NL68afNGFarmeSOAs9llmiHIH1se2R7tEOtXg0uo6HfwiSN6inFxGjO7QHtCxjP9Ld1QmjB23oPznSnvB8DhiCCtUvKmbStVEn23txpkkzbgbEmeCEKCJq7x5LDci1Qk8cTzGIhBYs6FIUCSl"}</script>
 <script>
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const F=[['name','Fahrzeug','Marke und Modell'],['plate','Kennzeichen','M-AB 1234'],['year','Baujahr',''],
- ['engine','Motorisierung','z. B. 2.0 TDI, 110 kW, Diesel'],['tiresS','Reifen Sommer','225/45 R17 94W'],
- ['tiresW','Reifen Winter','225/45 R17 94V'],['hu','HU/TÜV fällig','MM/JJJJ'],['notes','Notizen','']];
-let P=JSON.parse($('#enc').textContent),pw='',cars=[],dirty=false,cur=-1;
+const F=[['name','Fahrzeug','Marke und Modell'],['plate','Kennzeichen','M-AB 1234'],['year','Erstzulassung','TT.MM.JJJJ'],
+ ['body','Aufbau','z. B. Kombi'],['engine','Motorisierung','z. B. 2.0 TDI'],['fuel','Kraftstoff','z. B. Diesel'],['kw','Leistung (kW)',''],['ccm','Hubraum (cm³)',''],
+ ['vmax','Höchstgeschwindigkeit (km/h)',''],['seats','Sitzplätze',''],['co2','CO₂ (g/km)',''],['emission','Schadstoffklasse','z. B. Euro 6'],
+ ['color','Farbe',''],['mass','Leermasse (kg)',''],['gvw','Zul. Gesamtmasse (kg)',''],['trailer','Anhängelast gebremst / ungebremst (kg)','1500 / 750'],
+ ['fin','Fahrzeug-Ident.-Nr. (FIN)',''],['hsn','HSN / TSN','0603 / AFH'],['tiresDoc','Reifen laut Schein',''],
+ ['tiresS','Reifen Sommer','225/45 R17 94W'],['tiresW','Reifen Winter','225/45 R17 94V'],['hu','HU/TÜV fällig','MM/JJJJ'],['notes','Notizen','']];
+let P=JSON.parse($('#enc').textContent),pw='',cars=[],dirty=false,cur=-1,tab='auto';
 
 /* Verschlüsselung: PBKDF2 (SHA-256) + AES-GCM, alles im Browser */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -168,7 +176,7 @@ $('#lf').onsubmit=async e=>{
 const card=(c,i)=>`<article class="card">
   <h2>${esc(c.name||'Ohne Namen')}</h2>
   ${c.plate?`<span class="plate">${esc(c.plate)}</span>`:'<span class="plate none">Kein Kennzeichen</span>'}
-  <dl>${F.slice(2,7).filter(([k])=>c[k]).map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(c[k])}</dd></div>`).join('')}</dl>
+  <dl>${F.slice(2,-1).filter(([k])=>c[k]).map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(c[k])}</dd></div>`).join('')}</dl>
   ${c.notes?`<p>${esc(c.notes)}</p>`:''}
   <div class="acts"><button data-a="edit" data-i="${i}">Bearbeiten</button><button data-a="del" data-i="${i}">Löschen</button></div>
 </article>`;
@@ -176,7 +184,9 @@ function render(){
   $('#cnt').textContent=cars.length+(cars.length===1?' Fahrzeug':' Fahrzeuge');
   $('#save').classList.toggle('warn',dirty);
   $('#note').hidden=!dirty;
-  $('#list').innerHTML=cars.length?cars.map(card).join(''):'<p class="empty">Noch keine Fahrzeuge angelegt. Mit „Fahrzeug hinzufügen“ geht es los.</p>';
+  const n=t=>cars.filter(c=>(c.type||'auto')===t).length;
+  for(const [id,t,l] of [['#tA','auto','Auto'],['#tM','motorrad','Motorrad']]){const b=$(id);b.textContent=l+' ('+n(t)+')';b.classList.toggle('on',tab===t);b.setAttribute('aria-pressed',tab===t);}
+  $('#list').innerHTML=n(tab)?cars.map((c,i)=>(c.type||'auto')===tab?card(c,i):'').join(''):'<p class="empty">Noch keine '+(tab==='auto'?'Autos':'Motorräder')+' angelegt. Mit „Fahrzeug hinzufügen“ geht es los.</p>';
 }
 $('#list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -187,20 +197,32 @@ $('#list').onclick=e=>{
 
 /* Fahrzeug anlegen und bearbeiten */
 function edit(i){
-  cur=i;const c=cars[i]||{};
+  cur=i;const c=cars[i]||{type:tab};
   $('#dt').textContent=i<0?'Fahrzeug hinzufügen':'Fahrzeug bearbeiten';
-  $('#fields').innerHTML=F.map(([k,l,p])=>`<label>${l}${k==='notes'
+  $('#fields').innerHTML=`<label>Fahrzeugart<select name="type"><option value="auto"${(c.type||'auto')==='auto'?' selected':''}>Auto</option><option value="motorrad"${c.type==='motorrad'?' selected':''}>Motorrad</option></select></label>`+F.map(([k,l,p])=>`<label>${l}${k==='notes'
     ?`<textarea name="${k}" rows="3">${esc(c[k])}</textarea>`
     :`<input name="${k}" placeholder="${esc(p)}" value="${esc(c[k])}"${k==='name'?' required':''}>`}</label>`).join('');
   $('#dlg').showModal();
 }
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render();}};
+$('#impb').onclick=()=>$('#impj').click();
+$('#impj').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;
+    const neu=a.filter(c=>c&&typeof c==='object'&&!(c.plate&&cars.some(x=>x.plate===c.plate)));
+    cars.push(...neu);dirty=true;if(neu[0])tab=neu[0].type||'auto';render();
+    alert(neu.length+' von '+a.length+' Fahrzeug(en) importiert.');
+  }catch{alert('Die Datei enthält keine gültige Fahrzeugliste.');}
+  e.target.value='';
+};
 $('#add').onclick=()=>edit(-1);
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#ef').onsubmit=e=>{
   e.preventDefault();
   const c=Object.fromEntries(new FormData(e.target));
   if(cur<0)cars.push(c);else cars[cur]=c;
-  dirty=true;$('#dlg').close();render();
+  tab=c.type||'auto';dirty=true;$('#dlg').close();render();
 };
 
 /* Passwort ändern */
